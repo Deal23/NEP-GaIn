@@ -6,13 +6,13 @@ Data, trained potentials and GPUMD inputs for gallium, indium and their eutectic
 
 ## Identifying the solid–liquid interface
 
-EGaIn melts near room temperature. In a prepared two-phase cell, bond-orientational order ($q_4$, $q_6$, $q_8$) overlaps between solid and liquid. Per-atom potential energy mainly distinguishes Ga from In.
+EGaIn melts near room temperature. In a prepared two-phase cell, bond-orientational order (q₄, q₆, q₈) overlaps between solid and liquid. Per-atom potential energy mainly distinguishes Ga from In.
 
-**Local motion separates the phases.** The local Lindemann parameter $L_i$ measures relative fluctuations in neighbour distances. Low- and high-mobility atoms occupy distinct regions. Once the interface stabilizes, we read the melting point from the temperature plateau.
+**Local motion separates the phases.** The local Lindemann parameter Lᵢ measures relative fluctuations in neighbour distances. Low- and high-mobility atoms occupy distinct regions. Once the interface stabilizes, we read the melting point from the temperature plateau.
 
 [![The same EGaIn cell coloured by bond order, per-atom energy and local Lindemann parameter. The mobility map resolves the interface.](results/figures/fig8-interface-preview.webp)](results/figures/original/Fig-8.png?raw=true)
 
-*In the mobility map, low $L_i$ marks solid-like regions and high $L_i$ marks liquid-like regions.*
+*In the mobility map, low Lᵢ marks solid-like regions and high Lᵢ marks liquid-like regions.*
 
 ## Selecting a potential
 
