@@ -1,4 +1,4 @@
-"""Regenerate the homepage figure and functional-summary.csv from benchmarks.csv."""
+"""Regenerate the melting overview and functional-summary.csv from benchmarks.csv."""
 
 import csv
 from decimal import Decimal, ROUND_HALF_UP

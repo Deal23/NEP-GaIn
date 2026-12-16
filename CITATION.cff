@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this repository, please cite the following paper."
+message: "Publication details for the NEP-GaIn models and benchmark data."
 title: NEP-GaIn
 type: dataset
 repository-code: "https://github.com/Deal23/NEP-GaIn"
