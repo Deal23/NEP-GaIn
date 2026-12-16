@@ -1,4 +1,4 @@
-"""Regenerate the README figure from benchmarks.csv (Python 3 + matplotlib)."""
+"""Plot the EGaIn melting–density comparison from benchmarks.csv."""
 
 import csv
 from pathlib import Path

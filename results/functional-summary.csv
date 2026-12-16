@@ -1,0 +1,10 @@
+system,functional,n_models,median_tm_error_pct,median_density_error_pct,median_rdf_peak_error_pct,median_diffusion_error_pct
+Ga,LDA,6,14.67,3.75,3.26,19.04
+Ga,PBE,6,35.73,5.99,0.29,40.69
+Ga,PBE+D3,6,44.48,0.74,0.47,10.06
+In,LDA,6,27.38,2.08,2.78,16.50
+In,PBE,6,25.05,9.15,0.79,25.25
+In,PBE+D3,6,6.01,3.52,0.16,6.33
+EGaIn,LDA,6,8.99,4.96,6.54,23.24
+EGaIn,PBE,6,32.48,5.39,2.90,42.05
+EGaIn,PBE+D3,6,41.09,0.40,3.76,9.78

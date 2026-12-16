@@ -1,10 +1,22 @@
-# Benchmark results
+# Results and source data
 
-[Model comparison (CSV)](benchmarks.csv) · [Temperature series (CSV)](temperature-series.csv) · [Paper and Supporting Information](https://doi.org/10.1002/mgea.70091)
+| Scientific question | Open the data | Paper |
+| :-- | :-- | :-- |
+| Where do solid and liquid coexist? | [EGaIn atomic map and Lindemann distribution](figures/fig8b-lindemann.png) | Fig. 8b |
+| Which potential reproduces melting? | [54 model–material comparisons](benchmarks.csv), including melting temperatures and experimental references | Fig. 9, Table S4 |
+| How do density and diffusion change with temperature? | [432 temperature points](temperature-series.csv) | Figs. 3 and 6 |
+| How well is local liquid structure reproduced? | [54 first RDF peaks](rdf-first-peaks.csv), with positions, heights and references | Fig. 10 benchmark |
+| How does the DFT functional affect model choice? | [Median errors by functional and material](functional-summary.csv), derived from the [individual models](benchmarks.csv) | Four observables in Fig. 10 |
 
-The benchmark pairs 18 potentials with three materials: Ga, In and eutectic Ga–In (EGaIn). Filter by `system`, then sort by the error for your target property. `paper_model` identifies the potential in the paper; `model_dir` locates its [weights](../NEP_train/2_nep_txt/).
+## Identify the phases, then measure the melting point
 
-## Closest melting point by material
+The local Lindemann parameter $L_i$ measures relative fluctuations in neighbour distances (Eq. 3). In the prepared EGaIn configuration below, the two mobility populations occupy distinct regions even though bond-orientational order overlaps. Fig. 8b illustrates **phase identification**; the melting temperatures in Fig. 9 come from separate equilibrated two-phase runs.
+
+![EGaIn atoms coloured by local Lindemann parameter, alongside its bimodal distribution. The dashed line marks the mean.](figures/fig8b-lindemann.png)
+
+*Figure credit:* Fig. 8b, cropped from Chen Hua & Jing Liu, [*Machine Learning Potential for Ga–In Alloy Melting*](https://doi.org/10.1002/mgea.70091) (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [homepage figure](figures/overview.png) uses the spatial map from this panel and plots all 54 melting-point differences from the CSV.
+
+## Melting: closest of 18 for each material
 
 | Material | Potential | Simulated, mean ± SD (K) | Experiment (K) | Simulated − experiment (K) |
 | :-- | :-- | --: | --: | --: |
@@ -12,21 +24,24 @@ The benchmark pairs 18 potentials with three materials: Ga, In and eutectic Ga�
 | In | [PBE+D3(3)](../NEP_train/2_nep_txt/pbe+d3-EF-1-2/nep.txt) | 421.38 ± 2.53 | 430 | −8.62 |
 | EGaIn | [LDA(2)](../NEP_train/2_nep_txt/lda-EF-1-1/nep.txt) | 286.54 ± 1.35 | 288.85 | −2.31 |
 
-Each row gives the closest of the 18 predictions for that material (Fig. 9; Table S4). Mean and SD describe the temperature over the final 100 ps of coexistence. The [EGaIn cell](../GPUMD/2_Tm/mp-EGaIn/model.xyz) contains 15,552 Ga and 2,916 In atoms; its reference is the experimental eutectic temperature.
+Each row selects the smallest absolute deviation for that material. Mean and SD describe the final 100 ps of coexistence. The [near-eutectic cell](../GPUMD/2_Tm/mp-EGaIn/model.xyz) contains 15,552 Ga and 2,916 In atoms.
 
-## How to read the CSVs
+## Model families: the answer depends on the property
 
-**[Model comparison](benchmarks.csv)** — 54 rows. `tm_K`, `tm_sd_K` and `tm_ref_K` are the simulated mean, trajectory standard deviation and experimental melting point in kelvin. Errors are absolute percentages, rounded to four decimal places.
+Each cell below names the functional with the **lowest median absolute percentage error** for that material and property. Each median spans the same [six loss-weight settings](../NEP_train/README.md); the [nine-row summary](functional-summary.csv) gives all three families. This groups the results by functional rather than picking one weight setting.
 
-| Error column | Comparison |
-| :-- | :-- |
-| `tm_error_pct` | `100 × abs(tm_K − tm_ref_K) / tm_ref_K`. |
-| `density_error_pct` | Mean over temperatures matched to the nearest experimental density measurement within 5 K (Fig. 10). |
-| `rdf_peak_error_pct` | `100 × abs(Δr) / r_ref`, using the tabulated shift of the first radial distribution function peak (Fig. 10). |
-| `diffusion_error_pct` | Mean over temperatures within the reference range, using linear interpolation. The references are experimental for Ga and In and [simulation data](https://doi.org/10.1088/1674-1056/adc661) for EGaIn (Fig. 10). |
+| Material | Melting | Density | First RDF peak position | Self-diffusion |
+| :-- | :-- | :-- | :-- | :-- |
+| Ga | LDA · 14.67% | PBE+D3 · 0.74% | PBE · 0.29% | PBE+D3 · 10.06% |
+| In | PBE+D3 · 6.01% | LDA · 2.08% | PBE+D3 · 0.16% | PBE+D3 · 6.33% |
+| EGaIn | LDA · 8.99% | PBE+D3 · 0.40% | PBE · 2.90% | PBE+D3 · 9.78% |
 
-Three signed melting-point differences calculated from the tabulated temperatures differ from the precomputed source column: Ga/PBE+D3(5), −157.09 K; EGaIn/PBE(6), −155.53 K; EGaIn/PBE+D3(6), −186.31 K. The CSV uses the temperature columns for all 54 rows.
+### Units and comparisons
 
-**[Temperature series](temperature-series.csv)** — simulated density (g/cm³) and self-diffusion (10⁻⁴ cm²/s) at eight target temperatures per material and model, including sub-melting points (Figs. 3 and 6). `*_sd_*` gives the corresponding standard deviation. Join the 432 rows to the model comparison on `system` and `model_dir`.
+Join the model-level CSVs by `system` and `model_dir`. `paper_model` is the label in the article; `model_dir` locates the corresponding [potential](../NEP_train/2_nep_txt/).
 
-To redraw the [EGaIn figure](egain-tradeoff.png) from the benchmark CSV, run `python3 results/plot_tradeoff.py` from the repository root (requires Matplotlib).
+- **Melting:** `tm_K`, `tm_sd_K` and `tm_ref_K` are the simulated mean, trajectory SD and experimental reference (K). `tm_error_pct = 100 × abs(tm_K − tm_ref_K) / tm_ref_K`. Three signed differences from the temperature columns differ from the precomputed source column: Ga/PBE+D3(5), −157.09 K; EGaIn/PBE(6), −155.53 K; EGaIn/PBE+D3(6), −186.31 K.
+- **Density and diffusion:** the temperature series gives means and SDs at eight target temperatures per model and material, in g/cm³ and 10⁻⁴ cm²/s. Density errors use the nearest reference within 5 K; the EGaIn reference uses 6.24 g/cm³ at 293 K and a [published temperature slope](https://doi.org/10.3139/146.111151). Diffusion errors use linear interpolation within the reference range: experiment for Ga and In, [previous simulation](https://doi.org/10.1088/1674-1056/adc661) for EGaIn. Both errors are averaged over matched temperatures.
+- **Liquid structure:** the first-peak table gives the simulation target temperatures (Ga 323 K, In 773 K, EGaIn 433 K). `r_peak_A`, `r_ref_A` and the signed shift `delta_r_A` are in Å; `g_peak` and `g_ref` are dimensionless heights. The Fig. 10 comparison uses `100 × abs(delta_r_A) / r_ref_A` with peak positions fitted to the reference curves. Positions and shifts are rounded separately.
+
+**Rebuild:** `python3 results/build_overview.py` regenerates the homepage figure and the family medians from `benchmarks.csv` (run from the repository root with Matplotlib installed). For a closer look at one material, see the [EGaIn melting–density plot](egain-tradeoff.png) and its [plotting script](plot_tradeoff.py).
