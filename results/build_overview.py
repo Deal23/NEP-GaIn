@@ -1,12 +1,15 @@
-"""Regenerate the melting overview and functional-summary.csv from benchmarks.csv."""
+"""Build the web figures, melting overview and functional summary from repository sources."""
 
 import csv
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from statistics import median
+from tempfile import TemporaryDirectory
 
 import matplotlib.pyplot as plt
+from matplotlib.font_manager import FontProperties, findfont
 from matplotlib.lines import Line2D
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 HERE = Path(__file__).resolve().parent
@@ -15,6 +18,46 @@ SYSTEMS = ("Ga", "In", "EGaIn")
 FAMILIES = {"LDA": ("o", "#00786E"), "PBE": ("s", "#536B93"), "PBE+D3": ("^", "#B65424")}
 METRICS = ("tm_error_pct", "density_error_pct", "rdf_peak_error_pct", "diffusion_error_pct")
 INK, MUTED = "#19354A", "#485E6B"
+
+
+def build_artwork(out):
+    """Crop native Fig. 8 panels and downsample the author PNGs for web display."""
+    originals = FIGURES / "original"
+    # (left, top, right, bottom) in the 7408 × 5528 author export; include the axes and colour scales.
+    maps = [
+        ("Bond order  ·  q₆", "Bond-order values overlap", (0, 3945, 1700, 5225)),
+        ("Per-atom potential energy", "Contrast mainly follows species", (0, 2084, 1700, 3364)),
+        ("Local Lindemann  ·  Lᵢ", "Solid-like and liquid-like domains", (3718, 237, 5418, 1517)),
+    ]
+    with Image.open(originals / "Fig-8.png") as source:
+        if source.size != (7408, 5528):
+            raise ValueError("Fig. 8 crop coordinates require the native 7408 × 5528 PNG")
+        source.crop((3712, 0, 7408, 1805)).convert("RGB").save(out / "fig8b-lindemann.png", optimize=True)
+        panels = [source.crop(box).convert("RGB") for _, _, box in maps]
+
+    canvas = Image.new("RGB", (4320, 1392), "white")
+    draw = ImageDraw.Draw(canvas)
+    regular = findfont(FontProperties(family="DejaVu Sans"))
+    bold = findfont(FontProperties(family="DejaVu Sans", weight="bold"))
+    heading, label, credit = (ImageFont.truetype(bold, 78), ImageFont.truetype(regular, 58),
+                              ImageFont.truetype(regular, 43))
+    for i, ((title, caption, _), panel) in enumerate(zip(maps, panels)):
+        x = 64 + 1440 * i
+        draw.text((x, 42), title, font=heading, fill="#00786E" if i == 2 else INK)
+        canvas.paste(panel.resize((1320, 994), Image.Resampling.LANCZOS), (x, 174))
+        draw.text((x, 1190), caption, font=label, fill=INK)
+        if i:
+            draw.line((1440 * i - 1, 45, 1440 * i - 1, 1265), fill="#DBE5E9", width=4)
+    draw.text((64, 1310), "EGaIn   ·   Hua & Liu (2026), Fig. 8e, c, b   ·   CC BY 4.0", font=credit, fill=MUTED)
+    canvas.save(out / "fig8-interface-comparison.png", dpi=(400, 400), optimize=True)
+    canvas.resize((2160, 696), Image.Resampling.LANCZOS).save(out / "fig8-interface-preview.webp", quality=94, method=6)
+
+    with Image.open(originals / "Fig-10.png") as source:
+        radar = source.convert("RGB")
+    radar.thumbnail((2816, 1408), Image.Resampling.LANCZOS)
+    radar = ImageOps.expand(radar, border=(32, 22, 32, 22), fill="white")
+    radar.save(out / "fig10-benchmark-radar.jpg", quality=96, subsampling=0, optimize=True)
+    return panels[2]  # Use the original-resolution L_i map for the melting overview as well.
 
 
 def load_groups():
@@ -41,7 +84,7 @@ def residual(row):
     return float(row["tm_K"]) - float(row["tm_ref_K"])
 
 
-def plot(groups):
+def plot(groups, lindemann_map, out):
     fig = plt.figure(figsize=(10.4, 3.9), facecolor="white")
     for x, kicker, title in [(0.025, "01  /  PHASE IDENTIFICATION", "Prepared EGaIn interface"),
                              (0.403, "02  /  MELTING BENCHMARK", "Melting across 18 potentials")]:
@@ -49,10 +92,8 @@ def plot(groups):
         fig.text(x, 0.835, title, weight="bold", fontsize=16, color=INK)
     fig.add_artist(Line2D([0.375, 0.375], [0.10, 0.94], transform=fig.transFigure, color="#DCE4E8"))
 
-    # Spatial map from the left half of Fig. 8b; retain the original L_i color bar.
-    panel = plt.imread(FIGURES / "fig8b-lindemann.png")
     image = fig.add_axes([0.026, 0.175, 0.314, 0.615])
-    image.imshow(panel[64:362, 2:405])
+    image.imshow(lindemann_map, interpolation="lanczos")
     image.set_axis_off()
     fig.text(0.025, 0.117, "Low $L_i$: solid-like     High $L_i$: liquid-like", fontsize=10, color=INK)
     fig.text(0.025, 0.049, "Fig. 8b · Hua & Liu (2026) · CC BY 4.0", fontsize=8, color=MUTED)
@@ -84,11 +125,17 @@ def plot(groups):
                for f, (m, c) in FAMILIES.items()]
     fig.legend(handles=handles, loc="center left", bbox_to_anchor=(0.397, 0.765),
                frameon=False, ncol=3, columnspacing=1.0, handletextpad=0.05, fontsize=9.5)
-    fig.savefig(FIGURES / "overview.png", dpi=180)
+    fig.savefig(out / "overview.png", dpi=400)
     plt.close(fig)
 
 
 if __name__ == "__main__":
     groups = load_groups()
+    # Finish encoding before replacing the existing figures in a shared or synced checkout.
+    with TemporaryDirectory(dir=FIGURES, prefix=".render-") as tmp:
+        out = Path(tmp)
+        lindemann_map = build_artwork(out)
+        plot(groups, lindemann_map, out)
+        for product in out.iterdir():
+            product.replace(FIGURES / product.name)
     write_summary(groups)
-    plot(groups)

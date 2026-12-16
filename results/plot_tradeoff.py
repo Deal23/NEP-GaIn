@@ -42,7 +42,7 @@ def main():
     ax.tick_params(colors="#415463", labelsize=9, length=3)
     ax.set_axisbelow(True)
     ax.grid(axis="y", color="#E2E8EC", linewidth=0.7)
-    fig.savefig(HERE / "egain-tradeoff.png", dpi=180)
+    fig.savefig(HERE / "egain-tradeoff.png", dpi=500)
     plt.close(fig)
 
 

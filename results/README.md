@@ -1,20 +1,22 @@
 # Results and source data
 
+[**High-resolution figure gallery**](figures/README.md) · [Model benchmarks (CSV)](benchmarks.csv) · [Paper](https://doi.org/10.1002/mgea.70091)
+
 | Scientific question | Open the data | Paper |
 | :-- | :-- | :-- |
 | Where do solid and liquid coexist? | [Three interface descriptors](figures/fig8-interface-comparison.png) · [Local Lindemann map and histogram](figures/fig8b-lindemann.png) | Fig. 8b–f |
 | Which potential reproduces melting? | [54 model–material comparisons](benchmarks.csv), including melting temperatures and experimental references | Fig. 9, Table S4 |
 | How do density and diffusion change with temperature? | [432 temperature points](temperature-series.csv) | Figs. 3 and 6 |
 | How well is local liquid structure reproduced? | [54 first RDF peaks](rdf-first-peaks.csv), with positions, heights and references | Fig. 10 benchmark |
-| How does the DFT functional affect model choice? | [Published radar plot](figures/fig10-benchmark-radar.jpg) · [Median errors by functional and material](functional-summary.csv) | Fig. 10; medians from the model CSV |
+| How does the DFT functional affect model choice? | [Full-resolution radar plot](figures/original/Fig-10.png?raw=true) · [Median errors by functional and material](functional-summary.csv) | Fig. 10; medians from the model CSV |
 
 ## Identify the phases, then measure the melting point
 
 In the prepared EGaIn cell, bond-orientational order ($q_4$, $q_6$, $q_8$) gives overlapping distributions in the two phases (Fig. 8d–f). The two peaks in per-atom potential energy mainly reflect Ga and In (Fig. 8c; Fig. S6). The local Lindemann parameter $L_i$ instead averages the relative fluctuations in each atom’s neighbour distances (Eq. 3). Its two peaks correspond to spatially distinct low- and high-mobility regions (Fig. 8b). The melting temperatures in Fig. 9 are measured in separate equilibrated coexistence runs.
 
-![EGaIn atoms coloured by local Lindemann parameter, alongside its bimodal distribution. The dashed line marks the mean.](figures/fig8b-lindemann.png)
+[![EGaIn atoms coloured by local Lindemann parameter, alongside its bimodal distribution. The dashed line marks the mean.](figures/fig8b-lindemann.png)](figures/original/Fig-8.png?raw=true)
 
-*Figure credits:* Chen Hua & Jing Liu, [*Machine Learning Potential for Ga–In Alloy Melting*](https://doi.org/10.1002/mgea.70091) (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [interface comparison](figures/fig8-interface-comparison.png) crops and reorders the atomic maps from Fig. 8e, c and b, with their original colour scales and new headings. The map and histogram above are Fig. 8b. The [radar plot](figures/fig10-benchmark-radar.jpg) is Fig. 10, reproduced as published.
+*Figure credits:* Chen Hua & Jing Liu, [*Machine Learning Potential for Ga–In Alloy Melting*](https://doi.org/10.1002/mgea.70091) (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [interface comparison](figures/fig8-interface-comparison.png) uses maps from the [author’s Fig. 8 PNG](figures/original/Fig-8.png?raw=true), in the order e, c, b. Their colour scales are unchanged. The map and histogram above are a native-resolution crop of panel b. The [radar preview](figures/fig10-benchmark-radar.jpg) is reduced from the [author’s Fig. 10 PNG](figures/original/Fig-10.png?raw=true).
 
 ## Melting: closest of 18 for each material
 
@@ -28,7 +30,7 @@ Each row selects the smallest absolute deviation for that material. Mean and SD 
 
 ## Model families: the answer depends on the property
 
-The [published radar](figures/fig10-benchmark-radar.jpg) has one panel per DFT functional and one curve per energy/force/virial weight setting. Its 12 axes pair three materials with four properties. The rim is 0% absolute percentage error; the labelled inner rings mark 20% and 50%.
+The [full-resolution radar](figures/original/Fig-10.png?raw=true) has one panel per DFT functional and one curve per set of energy/force/virial weights. Its 12 axes pair three materials with four properties. The rim is 0% absolute percentage error; the labelled inner rings mark 20% and 50%.
 
 The table below uses the [repository CSV](benchmarks.csv), including the temperature-based melting errors defined below. Each cell identifies the family with the **lowest median error** across the same [six weight settings](../NEP_train/README.md). The [nine-row summary](functional-summary.csv) gives all three families.
 
@@ -46,4 +48,11 @@ Join the model-level CSVs by `system` and `model_dir`. `paper_model` is the labe
 - **Density and diffusion:** the temperature series gives means and SDs at eight target temperatures per model and material, in g/cm³ and 10⁻⁴ cm²/s. Density errors use the nearest reference within 5 K; the EGaIn reference uses 6.24 g/cm³ at 293 K and a [published temperature slope](https://doi.org/10.3139/146.111151). Diffusion errors use linear interpolation within the reference range: experiment for Ga and In, [previous simulation](https://doi.org/10.1088/1674-1056/adc661) for EGaIn. Both errors are averaged over matched temperatures.
 - **Liquid structure:** the first-peak table gives the simulation target temperatures (Ga 323 K, In 773 K, EGaIn 433 K). `r_peak_A`, `r_ref_A` and the signed shift `delta_r_A` are in Å; `g_peak` and `g_ref` are dimensionless heights. The Fig. 10 comparison uses `100 × abs(delta_r_A) / r_ref_A` with peak positions fitted to the reference curves. Positions and shifts are rounded separately.
 
-**Rebuild:** `python3 results/build_overview.py` regenerates the [melting overview](figures/overview.png) and the family medians from `benchmarks.csv` (run from the repository root with Matplotlib installed). For a closer look at one material, see the [EGaIn melting–density plot](egain-tradeoff.png) and its [plotting script](plot_tradeoff.py).
+**Rebuild from the repository root** (Python, Matplotlib and Pillow):
+
+```sh
+python3 results/build_overview.py   # native artwork → previews; benchmark CSV → melting overview and medians
+python3 results/plot_tradeoff.py    # benchmark CSV → EGaIn density–melting plot
+```
+
+Open the [melting overview](figures/overview.png?raw=true) or the [EGaIn melting–density plot](egain-tradeoff.png?raw=true) at full resolution.
