@@ -12,7 +12,7 @@ EGaIn melts near room temperature. In a prepared two-phase cell, bond-orientatio
 
 [![The same EGaIn cell coloured by bond order, per-atom energy and local Lindemann parameter. The mobility map resolves the interface.](results/figures/fig8-interface-preview.webp)](results/figures/original/Fig-8.png?raw=true)
 
-*Fig. 8 · Atomic maps from panels e, c and b. The full figure includes the corresponding distributions.* [Original PNG · 7,408 × 5,528](results/figures/original/Fig-8.png?raw=true)
+*In the mobility map, low $L_i$ marks solid-like regions and high $L_i$ marks liquid-like regions.*
 
 ## Selecting a potential
 
@@ -28,7 +28,7 @@ For self-diffusion, PBE+D3 has the [lowest median error](results/functional-summ
 
 [![Three radar panels for LDA, PBE and PBE+D3. The 12 axes pair three materials with four properties.](results/figures/fig10-benchmark-radar.jpg)](results/figures/original/Fig-10.png?raw=true)
 
-*Fig. 10 · Each curve is one energy/force/virial weight setting. The outer ring is 0% error.* [Original PNG · 7,405 × 2,650](results/figures/original/Fig-10.png?raw=true)
+*Each curve represents one set of energy, force and virial weights. The outer ring marks 0% error.*
 
 ## Repository guide
 

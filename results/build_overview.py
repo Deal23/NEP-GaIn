@@ -48,7 +48,7 @@ def build_artwork(out):
         draw.text((x, 1190), caption, font=label, fill=INK)
         if i:
             draw.line((1440 * i - 1, 45, 1440 * i - 1, 1265), fill="#DBE5E9", width=4)
-    draw.text((64, 1310), "EGaIn   ·   Hua & Liu (2026), Fig. 8e, c, b   ·   CC BY 4.0", font=credit, fill=MUTED)
+    draw.text((64, 1310), "EGaIn   ·   Hua & Liu (2026)   ·   CC BY 4.0", font=credit, fill=MUTED)
     canvas.save(out / "fig8-interface-comparison.png", dpi=(400, 400), optimize=True)
     canvas.resize((2160, 696), Image.Resampling.LANCZOS).save(out / "fig8-interface-preview.webp", quality=94, method=6)
 

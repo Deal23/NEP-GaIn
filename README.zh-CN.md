@@ -12,7 +12,7 @@ EGaIn 在室温附近熔化。在制备的两相构型中，固液两相的键�
 
 [![同一 EGaIn 构型按键取向序、单原子势能和局域 Lindemann 参数分别着色。局域运动图显示出固液界面。](results/figures/fig8-interface-preview.webp)](results/figures/original/Fig-8.png?raw=true)
 
-*图 8｜从左至右为 e、c、b 三个子图的原子分布。完整原图还给出了相应的直方图。* [高清原图 · 7,408 × 5,528](results/figures/original/Fig-8.png?raw=true)
+*右图中，低 $L_i$ 对应类固态区，高 $L_i$ 对应类液态区。*
 
 ## 按目标物性选势
 
@@ -28,7 +28,7 @@ EGaIn 在室温附近熔化。在制备的两相构型中，固液两相的键�
 
 [![LDA、PBE 和 PBE+D3 各对应一幅雷达图。12 个轴覆盖三种材料和四项物性。](results/figures/fig10-benchmark-radar.jpg)](results/figures/original/Fig-10.png?raw=true)
 
-*图 10｜每条曲线代表一组能量、力和维里权重。越靠近外圈（0% 误差），预测越接近参考值。* [高清原图 · 7,405 × 2,650](results/figures/original/Fig-10.png?raw=true)
+*每条曲线代表一组能量、力和维里权重。越靠近外圈（0% 误差），预测越接近参考值。*
 
 ## 项目组成
 
